@@ -1,0 +1,12 @@
+{
+  "companion-think-inline-renderer": {
+    "enabled": false,
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hook-handler.mjs",
+        "timeout": 10
+      }
+    ]
+  }
+}

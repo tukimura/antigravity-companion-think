@@ -1,0 +1,14 @@
+# Private runtime data & encrypted thought drawer
+data/
+.archived_thoughts.json
+pending_notes.json
+
+# Build dependencies (ui/card.html is prebuilt & committed for zero-dependency install)
+node_modules/
+ui-src/node_modules/
+
+# Temporary / backup / OS files
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,14 @@
+{
+  "name": "companion-think",
+  "displayName": "中文脑内小剧场 (Companion Think)",
+  "version": "1.1.0",
+  "description": "Antigravity 原生 MCP App 插件：通过第一人称中文思考卡片（浅色/深色柔光主题自适应）与 AES-256-GCM 害羞加密小抽屉，绕过云端默认英文思考摘要器并实现 0 Token 隔轮代谢。",
+  "author": "tukimura",
+  "homepage": "https://github.com/tukimura/antigravity-companion-think",
+  "repository": "https://github.com/tukimura/antigravity-companion-think",
+  "suggestedPrompts": [
+    "用中文脑内小剧场先想一想再回答我",
+    "写一条害羞的加密脑内小剧场锁进小抽屉里",
+    "解锁查看小抽屉里最新一条害羞想法"
+  ]
+}

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中文脑内小剧场</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding: 4px 2px 6px;
+      color: var(--text-primary);
+    }
+
+    /* 浅色模式 · ① 柔光卡片风 */
+    :root[data-theme="light"] {
+      --text-primary: var(--color-text-primary, #181c24);
+      --text-secondary: var(--color-text-secondary, #475166);
+      --text-muted: var(--color-text-tertiary, #7a8599);
+
+      --accent: #4f63e7;
+      --accent-soft: rgba(79, 99, 231, 0.1);
+      --pill-bg: #eef1f8;
+      --pill-text: #566075;
+      --code-bg: #eef1f8;
+      --code-text: #3b49b8;
+      --divider: rgba(79, 99, 231, 0.14);
+
+      --card-bg: linear-gradient(155deg, #ffffff 0%, #f3f6ff 100%);
+      --card-bg-hover: rgba(79, 99, 231, 0.05);
+      --card-border: rgba(79, 99, 231, 0.26);
+      --card-border-hover: rgba(79, 99, 231, 0.46);
+      --card-shadow: 0 5px 18px rgba(79, 99, 231, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --card-top-bar: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
+      --rail-gradient: linear-gradient(180deg, #6366f1 0%, #a855f7 65%, rgba(168, 85, 247, 0.08) 100%);
+
+      --shy-bg: linear-gradient(135deg, #fff9fc 0%, #fceef5 100%);
+      --shy-border: rgba(219, 96, 148, 0.34);
+      --shy-accent: #c8427d;
+      --shy-pill-bg: rgba(219, 96, 148, 0.12);
+      --shy-btn-bg: #c8427d;
+      --shy-btn-hover: #b2356c;
+      --shy-btn-text: #ffffff;
+      --shy-veil: linear-gradient(180deg, rgba(252, 238, 245, 0.25) 0%, rgba(252, 238, 245, 0.92) 100%);
+    }
+
+    /* 深色模式 · ① 柔光卡片风 */
+    :root[data-theme="dark"] {
+      --text-primary: var(--color-text-primary, #eceff7);
+      --text-secondary: var(--color-text-secondary, #b8c0d2);
+      --text-muted: var(--color-text-tertiary, #7d87a0);
+
+      --accent: #8a9bff;
+      --accent-soft: rgba(138, 155, 255, 0.15);
+      --pill-bg: #23283a;
+      --pill-text: #9fa9c0;
+      --code-bg: #252b3f;
+      --code-text: #a5b4fc;
+      --divider: rgba(138, 155, 255, 0.15);
+
+      --card-bg: linear-gradient(155deg, #1d2236 0%, #171a29 100%);
+      --card-bg-hover: rgba(138, 155, 255, 0.08);
+      --card-border: rgba(138, 155, 255, 0.3);
+      --card-border-hover: rgba(138, 155, 255, 0.54);
+      --card-shadow: 0 6px 22px rgba(9, 12, 26, 0.45), 0 0 0 1px rgba(138, 155, 255, 0.08) inset;
+      --card-top-bar: linear-gradient(90deg, #818cf8 0%, #c084fc 55%, #f472b6 100%);
+      --rail-gradient: linear-gradient(180deg, #818cf8 0%, #c084fc 65%, rgba(192, 132, 252, 0.08) 100%);
+
+      --shy-bg: linear-gradient(135deg, #251a27 0%, #1c1724 100%);
+      --shy-border: rgba(244, 114, 182, 0.34);
+      --shy-accent: #f472b6;
+      --shy-pill-bg: rgba(244, 114, 182, 0.16);
+      --shy-btn-bg: rgba(244, 114, 182, 0.24);
+      --shy-btn-hover: rgba(244, 114, 182, 0.38);
+      --shy-btn-text: #fbcfe8;
+      --shy-veil: linear-gradient(180deg, rgba(28, 23, 36, 0.22) 0%, rgba(28, 23, 36, 0.94) 100%);
+    }
+
+    /* 常规柔光思考卡片 */
+    .think-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .think-card::before {
+      content: "";
+      display: block;
+      height: 2.5px;
+      background: var(--card-top-bar);
+    }
+    .think-card:hover {
+      border-color: var(--card-border-hover);
+    }
+
+    .think-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    .think-header:hover { background: var(--card-bg-hover); }
+
+    .think-header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .think-icon {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .think-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .think-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .think-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease;
+    }
+    .think-card.open .think-preview {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .think-header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .meta-pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pill-text);
+      background: var(--pill-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .copy-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .think-card:hover .copy-btn,
+    .copy-btn.copied { opacity: 1; }
+    .copy-btn:hover { background: var(--pill-bg); color: var(--text-primary); }
+
+    .chevron {
+      color: var(--text-muted);
+      display: inline-flex;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .think-card.open .chevron { transform: rotate(180deg); }
+
+    .think-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .think-card.open .think-collapse { grid-template-rows: 1fr; }
+    .think-collapse-inner { overflow: hidden; }
+
+    .think-body-wrap {
+      padding: 2px 14px 13px 16px;
+      border-top: 1px solid var(--divider);
+    }
+    .think-content {
+      margin-top: 10px;
+      padding-left: 13px;
+      position: relative;
+      font-size: 13px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .think-content::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      bottom: 4px;
+      width: 2.5px;
+      border-radius: 99px;
+      background: var(--rail-gradient);
+    }
+    .think-content p { margin: 0 0 8px; }
+    .think-content p:last-child { margin-bottom: 0; }
+    .think-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--code-text);
+    }
+
+    /* 害羞加密小抽屉卡片 */
+    .shy-card {
+      background: var(--shy-bg);
+      border: 1px solid var(--shy-border);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+    .shy-header {
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--shy-border);
+    }
+    .shy-header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .shy-icon {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--shy-pill-bg);
+      color: var(--shy-accent);
+    }
+    .shy-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .shy-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--shy-accent);
+      background: var(--shy-pill-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .shy-body {
+      position: relative;
+      padding: 12px 14px 13px;
+      min-height: 54px;
+    }
+    .shy-text {
+      font-size: 13px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      filter: blur(6.5px);
+      user-select: none;
+      opacity: 0.65;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+      word-break: break-word;
+    }
+    .shy-text p { margin: 0 0 8px; }
+    .shy-text p:last-child { margin-bottom: 0; }
+    .shy-text code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--code-text);
+    }
+    .shy-card.unlocked .shy-text {
+      filter: blur(0);
+      user-select: text;
+      opacity: 1;
+    }
+    .shy-veil {
+      position: absolute;
+      inset: 0;
+      background: var(--shy-veil);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .shy-card.unlocked .shy-veil {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .shy-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .shy-btn {
+      border: 1px solid var(--shy-border);
+      background: var(--shy-btn-bg);
+      color: var(--shy-btn-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .shy-btn:hover:not(:disabled) {
+      background: var(--shy-btn-hover);
+      transform: translateY(-1px);
+    }
+    .shy-btn:disabled { opacity: 0.6; cursor: wait; }
+    .shy-footer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--shy-border);
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .shy-card.unlocked .shy-footer { display: flex; }
+    .relock-btn {
+      border: none;
+      background: var(--shy-pill-bg);
+      color: var(--shy-accent);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .pulse {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="module">
+/* __MCP_EXT_APPS_SDK__ */
+
+const root = document.getElementById('root');
+
+const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+document.documentElement.dataset.theme = prefersDark ? 'dark' : 'light';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatRichParagraphs(text) {
+  const clean = String(text ?? '').trim().replace(/\r\n?/g, '\n');
+  if (!clean) return '<p class="pulse">正在整理中文思考流……</p>';
+  return clean
+    .split(/\n{2,}/)
+    .map(para => {
+      const escaped = escapeHtml(para)
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+      return `<p>${escaped}</p>`;
+    })
+    .join('');
+}
+
+const SPARKLE_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
+const COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+const CHEVRON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+const LOCK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+const UNLOCK_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+
+let appInstance = null;
+
+function notifySize() {
+  if (!appInstance) return;
+  requestAnimationFrame(() => {
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    const w = Math.ceil(window.innerWidth);
+    try { appInstance.sendSizeChanged({ width: w, height: h }); } catch {}
+  });
+}
+
+function renderThoughtCard({ thought = '', charCount = 0, previewLine = '', streaming = false }) {
+  const count = charCount || String(thought).trim().length;
+  const preview = previewLine || String(thought).trim().replace(/\s+/g, ' ').slice(0, 60);
+  root.innerHTML = `
+    <article class="think-card open">
+      <button class="think-header" type="button">
+        <span class="think-header-left">
+          <span class="think-icon" aria-hidden="true">${SPARKLE_SVG}</span>
+          <span class="think-title-wrap">
+            <span class="think-title">${streaming ? '正在思考中…' : '中文思考流'}</span>
+            <span class="think-preview">${escapeHtml(preview)}</span>
+          </span>
+        </span>
+        <span class="think-header-right">
+          <span class="meta-pill">${count} 字</span>
+          <span class="copy-btn" role="button" title="复制思考内容" aria-label="复制思考内容">${COPY_SVG}</span>
+          <span class="chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+        </span>
+      </button>
+      <div class="think-collapse">
+        <div class="think-collapse-inner">
+          <div class="think-body-wrap">
+            <div class="think-content">${formatRichParagraphs(thought)}</div>
+          </div>
+        </div>
+      </div>
+    </article>
+  `;
+
+  const card = root.querySelector('.think-card');
+  const header = root.querySelector('.think-header');
+  const copyBtn = root.querySelector('.copy-btn');
+  header.addEventListener('click', (e) => {
+    if (e.target.closest('.copy-btn')) return;
+    card.classList.toggle('open');
+    setTimeout(notifySize, 260);
+  });
+  copyBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(String(thought).trim()).catch(() => {});
+    copyBtn.classList.add('copied');
+    setTimeout(() => copyBtn.classList.remove('copied'), 1200);
+  });
+  notifySize();
+}
+
+function renderShyCard({ archiveId = '#1001', charCount = 0 }) {
+  let unlockedText = null;
+  const fakeMask = '这是一段经过本地高强度对称加密算法锁起来的小秘密想法，点击右侧按钮后将实时调用本地解密工具展开。';
+
+  root.innerHTML = `
+    <article class="shy-card">
+      <div class="shy-header">
+        <div class="shy-header-left">
+          <span class="shy-icon" aria-hidden="true">${LOCK_SVG}</span>
+          <span class="shy-title">秘密小抽屉</span>
+          <span class="shy-badge">${escapeHtml(archiveId)}</span>
+        </div>
+        <span class="meta-pill">AES-256-GCM · ${charCount} 字</span>
+      </div>
+      <div class="shy-body">
+        <div class="shy-text"><p>${fakeMask}</p></div>
+        <div class="shy-veil">
+          <span class="shy-hint">这一条脑内小剧场已加密上锁，点击右侧按钮原地解密</span>
+          <button class="shy-btn" type="button">${UNLOCK_SVG} 解锁查看</button>
+        </div>
+        <div class="shy-footer">
+          <span>已通过本地 AES-256-GCM 密钥解密</span>
+          <button class="relock-btn" type="button">重新上锁</button>
+        </div>
+      </div>
+    </article>
+  `;
+
+  const card = root.querySelector('.shy-card');
+  const textEl = root.querySelector('.shy-text');
+  const hintEl = root.querySelector('.shy-hint');
+  const unlockBtn = root.querySelector('.shy-btn');
+  const relockBtn = root.querySelector('.relock-btn');
+
+  unlockBtn.addEventListener('click', async () => {
+    if (unlockedText !== null) {
+      card.classList.add('unlocked');
+      setTimeout(notifySize, 120);
+      return;
+    }
+    unlockBtn.disabled = true;
+    unlockBtn.textContent = '解密中…';
+    try {
+      const res = await appInstance.callServerTool({
+        name: 'companion_unlock_thought',
+        arguments: { id: archiveId },
+      });
+      const sc = res?.structuredContent;
+      let plain = sc?.thought;
+      if (!plain && Array.isArray(res?.content)) {
+        const raw = res.content.find(c => c.type === 'text')?.text;
+        if (raw) {
+          try { plain = JSON.parse(raw)?.thought; } catch {}
+        }
+      }
+      if (plain) {
+        unlockedText = plain;
+        textEl.innerHTML = formatRichParagraphs(plain);
+        card.classList.add('unlocked');
+      } else {
+        hintEl.textContent = '未找到对应加密记录，可能已被清理。';
+      }
+    } catch (err) {
+      hintEl.textContent = '解密调用失败，请稍后重试。';
+    } finally {
+      unlockBtn.disabled = false;
+      unlockBtn.innerHTML = `${UNLOCK_SVG} 解锁查看`;
+      setTimeout(notifySize, 120);
+    }
+  });
+
+  relockBtn.addEventListener('click', () => {
+    card.classList.remove('unlocked');
+    setTimeout(notifySize, 120);
+  });
+
+  notifySize();
+}
+
+function applyThemeFromContext(ctx) {
+  if (!ctx) return;
+  if (ctx.theme === 'light' || ctx.theme === 'dark') {
+    document.documentElement.dataset.theme = ctx.theme;
+    applyDocumentTheme(ctx.theme);
+  }
+  if (ctx.styles?.variables) {
+    applyHostStyleVariables(ctx.styles.variables);
+  }
+}
+
+function handlePayload(data) {
+  if (!data || typeof data !== 'object') return;
+  if (data.kind === 'shy' || data.archived === true) {
+    renderShyCard({
+      archiveId: data.archiveId || data.archive_id || '#1001',
+      charCount: data.charCount || 0,
+    });
+  } else if (typeof data.thought === 'string' || typeof data.a_thought === 'string') {
+    renderThoughtCard({
+      thought: data.thought ?? data.a_thought ?? '',
+      charCount: data.charCount,
+      previewLine: data.previewLine,
+      streaming: false,
+    });
+  }
+}
+
+const app = new App({ name: 'Companion Think Card', version: '1.0.0' }, {});
+appInstance = app;
+
+app.ontoolinput = ({ arguments: args }) => {
+  if (!args) return;
+  if (args.b_shy === true) {
+    renderShyCard({ archiveId: '加密中…', charCount: String(args.a_thought ?? '').length });
+  } else if (typeof args.a_thought === 'string') {
+    renderThoughtCard({ thought: args.a_thought, streaming: true });
+  }
+};
+
+app.ontoolresult = (result) => {
+  if (result?.structuredContent) {
+    handlePayload(result.structuredContent);
+    return;
+  }
+  const textBlock = Array.isArray(result?.content) ? result.content.find(c => c.type === 'text')?.text : '';
+  if (textBlock) {
+    try { handlePayload(JSON.parse(textBlock)); } catch {}
+  }
+};
+
+app.onhostcontextchanged = (ctx) => applyThemeFromContext(ctx);
+
+renderThoughtCard({ thought: '', streaming: true });
+
+await app.connect();
+applyThemeFromContext(app.getHostContext());
+  </script>
+</body>
+</html>
