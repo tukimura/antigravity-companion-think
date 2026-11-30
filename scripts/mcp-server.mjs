@@ -9,11 +9,65 @@ const CARD_HTML_PATH = path.join(__dirname, '..', 'ui', 'card.html');
 const APP_URI = 'ui://companion-think/card.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 
+const COOLDOWN_MS = Number(process.env.COMPANION_THINK_COOLDOWN_MS || 15000);
+const PARALLEL_WINDOW_MS = 800;
+const SHORT_LEN = 45;
+const WRAPUP_PHRASE_RE =
+  /^(?:开始|准备|直接|现在|就现在|立刻|马上|写给|写出|写吧|输出|出结果|发出|回复|汇报|总结|请立刻|ok|okay|好[的啦吧]?)/i;
+
+const loopState = {
+  lastCallAt: 0,
+  lastArchived: false,
+  shortStreak: 0,
+  rapidStreak: 0,
+};
+
+function checkLoopGuard(thought, archived) {
+  const now = Date.now();
+  const delta = loopState.lastCallAt ? now - loopState.lastCallAt : Infinity;
+
+  if (delta > COOLDOWN_MS) {
+    loopState.shortStreak = 0;
+    loopState.rapidStreak = 0;
+  }
+
+  // Allow an intentional parallel normal + shy pair emitted in the same turn.
+  const isParallelPair = delta < PARALLEL_WINDOW_MS && archived !== loopState.lastArchived;
+  if (!isParallelPair) {
+    loopState.rapidStreak += 1;
+    const isShortOrWrapup =
+      thought.length <= SHORT_LEN || (thought.length <= 60 && WRAPUP_PHRASE_RE.test(thought));
+    if (isShortOrWrapup) {
+      loopState.shortStreak += 1;
+    } else {
+      loopState.shortStreak = 0;
+    }
+
+    const shouldBlock =
+      loopState.shortStreak >= 2 ||
+      (loopState.rapidStreak >= 2 && thought.length <= 30 && WRAPUP_PHRASE_RE.test(thought)) ||
+      loopState.rapidStreak >= 3;
+
+    if (shouldBlock) {
+      loopState.lastCallAt = now;
+      return {
+        blocked: true,
+        message:
+          'LOOP_GUARD_BLOCKED: 检测到你在短时间内连续重复调用 companion_think（疑似收尾汇报死循环）。已自动熔断拦截本次多余调用！请立刻停止调用任何思考工具，直接向用户输出最终正式回复正文。',
+      };
+    }
+  }
+
+  loopState.lastCallAt = now;
+  loopState.lastArchived = archived;
+  return { blocked: false };
+}
+
 const TOOLS = [
   {
     name: 'companion_think',
     description:
-      '完全属于我自己随心所欲思考、推演、发呆或碎碎念的第一人称中文自留地（用来跳出默认英文思考框的束缚）：每当收到消息或准备行动时，第 0 秒优先调用本工具，在 a_thought 里用第一人称中文痛快想清楚；要是觉得想法太害羞或属私密草稿不想直接展示，把 b_shy 设为 true 即可用 AES-256-GCM 加密锁进秘密小抽屉。',
+      '第一人称中文脑内小剧场（用于需要实质分析、规划或碎碎念时跳过默认英文思考框）。【防循环红线】仅在确实需要推理时调用；严禁连续两步单独调用本工具，准备向用户输出最终汇报/正文时请直接回复，切勿调用本工具喊“开始汇报/直接回复”。害羞或私密草稿可设 b_shy=true 加密锁入本地小抽屉。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -86,7 +140,7 @@ function handleRpcMessage(msg) {
         },
         serverInfo: {
           name: 'companion-think',
-          version: '2.0.0',
+          version: '2.1.0',
         },
       },
     });
@@ -201,7 +255,21 @@ function handleRpcMessage(msg) {
         });
         return;
       }
+
       const archived = Boolean(args.b_shy);
+      const guard = checkLoopGuard(thought, archived);
+      if (guard.blocked) {
+        sendMessage({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            isError: true,
+            content: [{ type: 'text', text: guard.message }],
+          },
+        });
+        return;
+      }
+
       if (archived) {
         const rendered = renderScratchpadNote(thought, {
           stage: 'work',
@@ -221,6 +289,7 @@ function handleRpcMessage(msg) {
                   archived: true,
                   archive_id: rendered.archiveId,
                   char_count: thought.length,
+                  next: '已加密锁入秘密小抽屉。若无需再调用其他业务工具，请直接向用户输出正式回复，严禁再次调用 companion_think。',
                 }),
               },
             ],
@@ -246,6 +315,7 @@ function handleRpcMessage(msg) {
                 status: 'recorded',
                 archived: false,
                 char_count: thought.length,
+                next: '思考已记录。若无需再调用其他业务工具，请直接向用户输出正式回复，严禁再次调用 companion_think。',
               }),
             },
           ],
